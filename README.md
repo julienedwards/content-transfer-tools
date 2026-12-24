@@ -1,33 +1,55 @@
 # Content Transfer Tools
 
-Privacy-safe utilities and templates for moving, validating, and organizing content between systems.
+Privacy-safe, standard-library-only Python utilities for moving, validating, and organizing content between systems. Files are read locally; nothing is uploaded. A manifest stores only relative paths, sizes, extensions, and SHA-256 digests, so a transfer can be verified at the destination without sharing file contents.
 
-## What this system covers
+## Quick start
 
-- **Inventory:** catalog source content with titles, formats, sizes, and checksums before anything moves.
-- **Validation:** confirm files are complete and readable, flag duplicates, and record transfer results.
-- **Organization:** consistent naming, folder, and metadata conventions for the destination.
-- **Handoff:** a repeatable checklist so every transfer can be audited and repeated.
+Requires Python 3.10+. No dependencies to install.
+
+```sh
+# 1. Inventory the source before anything moves
+python3 content_transfer.py inventory ./source -o manifest.json
+
+# CSV instead of JSON
+python3 content_transfer.py inventory ./source --format csv -o manifest.csv
+
+# 2. Copy to a staging area (never move originals first), then verify
+python3 content_transfer.py verify ./destination manifest.json
+# exit 0 = all present and unchanged; exit 1 = missing or changed files
+
+# 3. Find exact duplicates by content hash
+python3 content_transfer.py duplicates ./source
+```
+
+`verify` prints JSON with `missing`, `extra`, `changed`, and `ok` path lists. `inventory` skips `.git`, `__pycache__`, `.venv`, `node_modules`, and symlinks.
 
 ## Transfer workflow
 
 1. Inventory the source and record checksums.
 2. Copy to a staging area — never move originals first.
-3. Validate counts, sizes, and checksums at the destination.
+3. Validate counts, sizes, and checksums at the destination with `verify`.
 4. Apply naming and metadata conventions.
-5. Log the result and archive the transfer record.
+5. Log the result and archive the manifest as the transfer record.
+
+## Tests
+
+```sh
+python3 -m unittest discover -s tests -v
+```
 
 ## Privacy rules
 
-This repository contains templates, checklists, and synthetic examples only. Never commit private content, credentials, access tokens, client material, or personal data. Keep real inventories and transfer logs in a private system.
+This repository contains code, templates, and synthetic examples only. Never commit private content, credentials, access tokens, client material, or personal data. Keep real inventories and transfer logs in a private system — note that a manifest still reveals file names and sizes.
 
 ## Roadmap
 
-- [ ] Inventory and checksum manifest template
-- [ ] Duplicate-detection checklist
-- [ ] Destination naming conventions
-- [ ] Example transfer log using synthetic data
+- [x] Inventory and checksum manifest (JSON/CSV)
+- [x] Duplicate detection by SHA-256
+- [x] Destination verification (missing / changed / extra)
+- [ ] Naming-convention checker
+- [ ] Transfer log template
+- [ ] Resume support for very large trees
 
-## Contributing
+## License
 
-Issues and pull requests are welcome. Use synthetic example data in every contribution.
+MIT — see [LICENSE](LICENSE).
